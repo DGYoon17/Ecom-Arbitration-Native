@@ -1,0 +1,40 @@
+groups:
+  - name: ecom_arbitration_slo_alerts
+    rules:
+      - alert: ArbitrationHighP95Latency
+        expr: arbitration_pipeline_latency_p95_ms > 5000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Arbitration P95 latency exceeded 5s"
+          description: "End-to-end arbitration P95 latency has stayed above 5000ms for 5 minutes."
+
+      - alert: ModelFallbackRateHigh
+        expr: |
+          sum(rate(model_calls_total{status="FALLBACK"}[5m]))
+          / clamp_min(sum(rate(model_calls_total[5m])), 1) > 0.05
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "LLM/VLM fallback rate exceeded 5%"
+          description: "Real model failures are triggering HITL fallback above 5% threshold."
+
+      - alert: AsyncJobDeadLetterDetected
+        expr: increase(async_jobs_total{status="DEAD_LETTER"}[10m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Durable async dispute job moved to DEAD_LETTER"
+          description: "One or more async arbitration jobs exhausted max_retries and require inspection."
+
+      - alert: SettlementReconciliationMismatch
+        expr: increase(payment_reconcile_total{status="MISMATCH"}[5m]) > 0
+        for: 0m
+        labels:
+          severity: page
+        annotations:
+          summary: "Payment callback amount mismatched settlement ledger!"
+          description: "Immediate finance ops investigation required: external gateway callback amount != ledger."

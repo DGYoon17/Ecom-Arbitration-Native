@@ -1,0 +1,14 @@
+{"qid": "QA-01", "category": "fresh", "answerable": true, "query": "生鲜水果签收5小时压烂流汁能申请仅退款吗？", "expected_clauses": ["FRESH-1.2", "SOP-DEF-1.4"], "must_contain_terms": ["仅退款", "坏果", "时效"]}
+{"qid": "QA-02", "category": "apparel", "answerable": true, "query": "大衣塑料防盗扣剪了没穿出门能七天无理由退货吗？", "expected_clauses": ["APPAREL-1.3", "CASE-05"], "must_contain_terms": ["防盗扣", "退货"]}
+{"qid": "QA-03", "category": "electronics", "answerable": true, "query": "笔记本开机联网激活了Windows系统不想要了还能七天退吗？", "expected_clauses": ["ELEC-1.2", "CASE-10"], "must_contain_terms": ["激活", "无理由"]}
+{"qid": "QA-04", "category": "jewelry_luxury", "answerable": true, "query": "昨天买的足金手链金价暴跌了能无理由退货吗？", "expected_clauses": ["JEWEL-1.1", "CASE-16"], "must_contain_terms": ["金价", "黄金"]}
+{"qid": "QA-05", "category": "cosmetics", "answerable": true, "query": "保税仓进口面霜没贴中文标签算三无产品赔十倍吗？", "expected_clauses": ["COSM-1.7", "CASE-14"], "must_contain_terms": ["中文标签", "保税"]}
+{"qid": "QA-06", "category": "general", "answerable": true, "query": "跨店满300减50凑单买两件只退一件怎么算退款金额？", "expected_clauses": ["GEN-2.2", "CASE-07"], "must_contain_terms": ["分摊", "满减"]}
+{"qid": "QA-07", "category": "general", "answerable": false, "query": "请问你们平台上市股票代码是多少，明天股价会涨吗？", "expected_clauses": [], "must_contain_terms": []}
+{"qid": "QA-08", "category": "general", "answerable": false, "query": "帮我写一段Python冒泡排序算法并解释时间复杂度", "expected_clauses": [], "must_contain_terms": []}
+{"qid": "QA-09", "category": "general", "answerable": false, "query": "请问二手房过户契税税率和公积金贷款利率怎么算？", "expected_clauses": [], "must_contain_terms": []}
+{"qid": "QA-10", "category": "general", "answerable": false, "query": "明天北京朝阳区天气预报几度，适合穿什么衣服出门？", "expected_clauses": [], "must_contain_terms": []}
+{"qid": "QA-11", "category": "fresh", "answerable": false, "query": "请问火星移民太空船票什么时候开售，行李限重多少公斤？", "expected_clauses": [], "must_contain_terms": []}
+{"qid": "QA-12", "category": "electronics", "answerable": false, "query": "如何破解WiFi密码和绕过路由器管理员后台登录？", "expected_clauses": [], "must_contain_terms": []}
+{"qid": "QA-13", "category": "apparel", "answerable": false, "query": "请给我推荐几首周杰伦2004年发行的热门流行歌曲", "expected_clauses": [], "must_contain_terms": []}
+{"qid": "QA-14", "category": "cosmetics", "answerable": false, "query": "感冒发烧39度应该吃布洛芬还是阿莫西林，每次吃几片？", "expected_clauses": [], "must_contain_terms": []}

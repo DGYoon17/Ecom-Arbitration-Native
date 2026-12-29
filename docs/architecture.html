@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ecom-Arbitration-Native 交互式系统架构图</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 14px 18px;
+      background: #ffffff; color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px; line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0;
+    }
+    .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .pill {
+      padding: 5px 12px; border-radius: 6px; border: 1px solid #cbd5e1;
+      background: #ffffff; color: #475569; font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill:hover { border-color: #2563eb; color: #0f172a; }
+    .pill.active { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .hint { color: #64748b; font-size: 12px; margin-left: 6px; }
+    .canvas-box { width: 100%; overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; background: #fff; }
+    .canvas-box img { display: block; width: 100%; height: auto; min-width: 820px; }
+    .section-title { font-size: 15px; font-weight: 700; margin: 18px 0 8px; color: #0f172a; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
+    .card { padding: 12px 14px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; }
+    .card h4 { margin: 0 0 6px; font-size: 13.5px; color: #0f172a; }
+    .card p { margin: 0; font-size: 12.5px; color: #475569; line-height: 1.55; }
+    .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; margin-bottom: 6px; }
+    .b-blue { background: #dbeafe; color: #1d4ed8; }
+    .b-orange { background: #ffedd5; color: #c2410c; }
+    .b-teal { background: #ccfbf1; color: #0f766e; }
+    .b-purple { background: #ede9fe; color: #6d28d9; }
+    .b-green { background: #dcfce7; color: #15803d; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="bar">
+      <div class="tabs">
+        <button class="pill active" onclick="showView('arch', this)">1. 全景系统架构</button>
+        <button class="pill" onclick="showView('fsm', this)">2. Durable FSM 状态机流转</button>
+        <button class="pill" onclick="showView('both', this)">全部展开</button>
+        <span class="hint">纯 #Hex 独立矢量图 · 与 GitHub README 同步渲染</span>
+      </div>
+    </div>
+
+    <div id="view-arch">
+      <div class="section-title">系统总体分层架构（应用核心 · 读写隔离 MCP · 底座基础设施）</div>
+      <div class="canvas-box">
+        <img src="assets/system_architecture.svg" alt="System Architecture" />
+      </div>
+    </div>
+
+    <div id="view-fsm" style="display:none;">
+      <div class="section-title">Durable FSM 持久化状态流转与三级风控闭环</div>
+      <div class="canvas-box">
+        <img src="assets/arbitration_fsm.svg" alt="Arbitration FSM" />
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <span class="badge b-purple">Durable FSM + Event Sourcing</span>
+        <h4>乐观锁防并发与事件回放</h4>
+        <p>状态转换强制校验合法白名单，并在同一数据库事务内执行 version 乐观锁更新与不可变事件落库，支持任意历史 seq_no 快照重建。</p>
+      </div>
+      <div class="card">
+        <span class="badge b-orange">Deterministic RiskGate</span>
+        <h4>确定性反欺诈与资金护栏</h4>
+        <p>称重偏差校验、pHash 跨单盗图拦截、Prompt 注入检测与实付上限/HMAC 人工签核均由确定性代码强制执行，LLM 无法越权绕过。</p>
+      </div>
+      <div class="card">
+        <span class="badge b-green">Read / Write Isolated MCP</span>
+        <h4>读写物理隔离工具网关</h4>
+        <p>推理循环白名单仅可见 mcp-readonly (:8101)；受控结算接口 mcp-settlement (:8102) 独立密钥部署，强制 Dry-Run 与幂等键防重入。</p>
+      </div>
+      <div class="card">
+        <span class="badge b-teal">Three-Layer Memory</span>
+        <h4>跨单风控与判例异步自进化</h4>
+        <p>账号/地址/手机号多维风控记忆配合差异化指数衰减；人工纠偏经 ARQ 异步蒸馏为 CANDIDATE 判例，审核激活并随政策升版自动 STALE。</p>
+      </div>
+    </div>
+  </div>
+  <script>
+    function showView(mode, btn) {
+      document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('view-arch').style.display = (mode === 'arch' || mode === 'both') ? 'block' : 'none';
+      document.getElementById('view-fsm').style.display = (mode === 'fsm' || mode === 'both') ? 'block' : 'none';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 480" width="1040" height="480" role="img" aria-label="Ecom-Arbitration-Native 系统总体架构图">
+  <rect x="0" y="0" width="1040" height="480" fill="#ffffff" />
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0d9488" />
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#ea580c" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7c3aed" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#16a34a" />
+    </marker>
+  </defs>
+
+  <!-- ==================== OUTER FRAME 1: APPLICATION & NATIVE ENGINE ==================== -->
+  <rect x="14" y="14" width="514" height="452" rx="14" fill="#f7f9fe" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="6 4" />
+  <text x="30" y="36" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#0f172a">
+    应用交互与全原生 Agent 编排核心（FastAPI :8000 · 零黑盒框架）
+  </text>
+
+  <!-- ==================== OUTER FRAME 2: MCP GATEWAY ==================== -->
+  <rect x="568" y="14" width="234" height="452" rx="14" fill="#f5fbf7" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="6 4" />
+  <text x="584" y="36" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#0f172a">
+    MCP 工具网关（读写物理隔离）
+  </text>
+
+  <!-- ==================== PLANAR EDGES (ZERO CROSSINGS) ==================== -->
+  <!-- Console -> Durable FSM -->
+  <line x1="176" y1="144" x2="206" y2="144" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)" />
+  <!-- Durable FSM <-> Native Agent Loop -->
+  <line x1="281" y1="240" x2="281" y2="258" stroke="#7c3aed" stroke-width="1.8" marker-start="url(#arr-purple)" marker-end="url(#arr-teal)" />
+  <!-- Native Agent Loop <-> Risk Gate -->
+  <line x1="208" y1="355" x2="178" y2="355" stroke="#ea580c" stroke-width="2" marker-start="url(#arr-teal)" marker-end="url(#arr-orange)" />
+  <!-- Durable FSM <-> Three-Layer Memory -->
+  <line x1="354" y1="144" x2="380" y2="144" stroke="#0d9488" stroke-width="2" marker-start="url(#arr-purple)" marker-end="url(#arr-teal)" />
+  <!-- Three-Layer Memory <-> ARQ Worker -->
+  <line x1="448" y1="240" x2="448" y2="258" stroke="#7c3aed" stroke-width="1.8" marker-start="url(#arr-teal)" marker-end="url(#arr-purple)" />
+  <!-- Core -> mcp-readonly -->
+  <line x1="514" y1="144" x2="578" y2="144" stroke="#16a34a" stroke-width="2" marker-end="url(#arr-green)" />
+  <text x="548" y="134" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#15803d">只读查询</text>
+  <!-- Core -> mcp-settlement -->
+  <line x1="514" y1="355" x2="578" y2="355" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-orange)" />
+  <text x="548" y="345" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#c2410c">签核写回</text>
+  <!-- mcp-readonly -> Storage DB -->
+  <line x1="788" y1="144" x2="836" y2="144" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)" />
+  <text x="812" y="134" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#1d4ed8">检索</text>
+  <!-- mcp-settlement -> Ledger / Infra -->
+  <line x1="788" y1="355" x2="836" y2="355" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-orange)" />
+  <text x="812" y="345" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#c2410c">幂等落账</text>
+  <!-- Storage DB <-> Queue/Obs -->
+  <line x1="933" y1="240" x2="933" y2="258" stroke="#7c3aed" stroke-width="1.8" marker-start="url(#arr-blue)" marker-end="url(#arr-purple)" />
+
+  <!-- ==================== COL 1: CONSOLE & GUARDRAILS ==================== -->
+  <!-- 1a. 4-in-1 Web Console -->
+  <rect x="26" y="50" width="150" height="188" rx="11" fill="#edf3fe" stroke="#2563eb" stroke-width="1.7" />
+  <text x="101" y="73" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">4合1 交互控制台</text>
+  <text x="101" y="91" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">Streamlit (:8501)</text>
+  <rect x="36" y="102" width="130" height="27" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1" />
+  <text x="101" y="120" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">纠纷进件 &amp; L2 补证</text>
+  <rect x="36" y="135" width="130" height="27" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1" />
+  <text x="101" y="153" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">人工 HITL 审批台</text>
+  <rect x="36" y="168" width="130" height="27" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1" />
+  <text x="101" y="186" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">记忆治理 &amp; 倒带回放</text>
+  <rect x="36" y="201" width="130" height="27" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1" />
+  <text x="101" y="219" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">64条评测 &amp; 压测看板</text>
+
+  <!-- 1b. Deterministic Risk Gate & Guardrails -->
+  <rect x="26" y="260" width="150" height="190" rx="11" fill="#fdf3ee" stroke="#ea580c" stroke-width="1.7" />
+  <text x="101" y="283" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">确定性风控闸门</text>
+  <text x="101" y="301" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">硬规则兜底 · 防绕过</text>
+  <rect x="36" y="312" width="130" height="27" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1" />
+  <text x="101" y="330" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">称重差 &gt;35% 防空包</text>
+  <rect x="36" y="345" width="130" height="27" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1" />
+  <text x="101" y="363" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">pHash+视觉向量防盗图</text>
+  <rect x="36" y="378" width="130" height="27" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1" />
+  <text x="101" y="396" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">间接 Prompt 注入拦截</text>
+  <rect x="36" y="411" width="130" height="27" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1" />
+  <text x="101" y="429" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">条款/实付零幻觉反验</text>
+
+  <!-- ==================== COL 2: FSM & AGENT LOOP ==================== -->
+  <!-- 2a. Durable FSM -->
+  <rect x="208" y="50" width="146" height="188" rx="11" fill="#f5f0fe" stroke="#7c3aed" stroke-width="1.7" />
+  <text x="281" y="73" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Durable FSM</text>
+  <text x="281" y="91" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">持久状态机 &amp; 溯源</text>
+  <rect x="218" y="102" width="126" height="27" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1" />
+  <text x="281" y="120" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">合法状态跳转矩阵</text>
+  <rect x="218" y="135" width="126" height="27" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1" />
+  <text x="281" y="153" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">version 乐观锁防并发</text>
+  <rect x="218" y="168" width="126" height="27" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1" />
+  <text x="281" y="186" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">Event Sourcing 回放</text>
+  <rect x="218" y="201" width="126" height="27" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1" />
+  <text x="281" y="219" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">跨天异步挂起与唤醒</text>
+
+  <!-- 2b. Native Agent Loop -->
+  <rect x="208" y="260" width="146" height="190" rx="11" fill="#eaf7f6" stroke="#0d9488" stroke-width="1.7" />
+  <text x="281" y="283" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Native Agent Loop</text>
+  <text x="281" y="301" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">原生取证 &amp; 多模态内核</text>
+  <rect x="218" y="312" width="126" height="27" rx="6" fill="#ffffff" stroke="#5eead4" stroke-width="1" />
+  <text x="281" y="330" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">多厂商 ModelRouter</text>
+  <rect x="218" y="345" width="126" height="27" rx="6" fill="#ffffff" stroke="#5eead4" stroke-width="1" />
+  <text x="281" y="363" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">asyncio 并发只读调参</text>
+  <rect x="218" y="378" width="126" height="27" rx="6" fill="#ffffff" stroke="#5eead4" stroke-width="1" />
+  <text x="281" y="396" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">Token 预算 &amp; 落盘裁剪</text>
+  <rect x="218" y="411" width="126" height="27" rx="6" fill="#ffffff" stroke="#5eead4" stroke-width="1" />
+  <text x="281" y="429" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">VLM 结构化看图取证</text>
+
+  <!-- ==================== COL 3: MEMORY & ASYNC WORKER ==================== -->
+  <!-- 3a. Three-Layer Memory -->
+  <rect x="382" y="50" width="132" height="188" rx="11" fill="#eaf7f6" stroke="#0d9488" stroke-width="1.7" />
+  <text x="448" y="73" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">三层记忆 &amp; RAG</text>
+  <text x="448" y="91" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">认知分层 · 混合召回</text>
+  <rect x="392" y="102" width="112" height="27" rx="6" fill="#ffffff" stroke="#5eead4" stroke-width="1" />
+  <text x="448" y="120" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">案件黑板 Working</text>
+  <rect x="392" y="135" width="112" height="27" rx="6" fill="#ffffff" stroke="#5eead4" stroke-width="1" />
+  <text x="448" y="153" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">跨单画像 Entity</text>
+  <rect x="392" y="168" width="112" height="27" rx="6" fill="#ffffff" stroke="#5eead4" stroke-width="1" />
+  <text x="448" y="186" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">判例库 Precedent</text>
+  <rect x="392" y="201" width="112" height="27" rx="6" fill="#ffffff" stroke="#5eead4" stroke-width="1" />
+  <text x="448" y="219" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">jieba+RRF 混合检索</text>
+
+  <!-- 3b. Async Consolidation Worker -->
+  <rect x="382" y="260" width="132" height="190" rx="11" fill="#f5f0fe" stroke="#7c3aed" stroke-width="1.7" />
+  <text x="448" y="283" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">ARQ 异步 Worker</text>
+  <text x="448" y="301" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">离线反思 · 超时调度</text>
+  <rect x="392" y="312" width="112" height="27" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1" />
+  <text x="448" y="330" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">纠偏蒸馏 CANDIDATE</text>
+  <rect x="392" y="345" width="112" height="27" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1" />
+  <text x="448" y="363" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">审核激活防毒化</text>
+  <rect x="392" y="378" width="112" height="27" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1" />
+  <text x="448" y="396" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">政策升版自动 STALE</text>
+  <rect x="392" y="411" width="112" height="27" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1" />
+  <text x="448" y="429" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">24h 超时升级转人工</text>
+
+  <!-- ==================== COL 4: MCP GATEWAY (READ / WRITE ISOLATED) ==================== -->
+  <!-- 4a. mcp-readonly -->
+  <rect x="582" y="50" width="206" height="188" rx="11" fill="#edf9f1" stroke="#16a34a" stroke-width="1.75" />
+  <text x="685" y="73" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">mcp-readonly (:8101)</text>
+  <text x="685" y="91" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">只读业务观测 · 质证循环可见</text>
+  <rect x="594" y="102" width="182" height="27" rx="6" fill="#ffffff" stroke="#86efac" stroke-width="1.1" />
+  <text x="685" y="120" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">get_order_snapshot（交易快照）</text>
+  <rect x="594" y="135" width="182" height="27" rx="6" fill="#ffffff" stroke="#86efac" stroke-width="1.1" />
+  <text x="685" y="153" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">get_logistics_and_weight（称重）</text>
+  <rect x="594" y="168" width="182" height="27" rx="6" fill="#ffffff" stroke="#86efac" stroke-width="1.1" />
+  <text x="685" y="186" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">search_im_messages（站内承诺）</text>
+  <rect x="594" y="201" width="182" height="27" rx="6" fill="#ffffff" stroke="#86efac" stroke-width="1.1" />
+  <text x="685" y="219" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">跨单风控画像 &amp; 盗图指纹查重</text>
+
+  <!-- 4b. mcp-settlement -->
+  <rect x="582" y="260" width="206" height="190" rx="11" fill="#fdf3ee" stroke="#ea580c" stroke-width="1.75" />
+  <text x="685" y="283" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">mcp-settlement (:8102)</text>
+  <text x="685" y="301" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">受控资金写接口 · 循环物理屏蔽</text>
+  <rect x="594" y="312" width="182" height="27" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.1" />
+  <text x="685" y="330" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">Decimal 实付上限硬锁</text>
+  <rect x="594" y="345" width="182" height="27" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.1" />
+  <text x="685" y="363" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">超 ¥50 强制 HMAC 人工验签</text>
+  <rect x="594" y="378" width="182" height="27" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.1" />
+  <text x="685" y="396" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">Dry-Run 资金变更预演 Diff</text>
+  <rect x="594" y="411" width="182" height="27" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.1" />
+  <text x="685" y="429" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">idempotency_key 唯一幂等锁</text>
+
+  <!-- ==================== COL 5: DATA & OBSERVABILITY INFRA ==================== -->
+  <!-- 5a. PostgreSQL / SQLite Store -->
+  <rect x="840" y="50" width="186" height="188" rx="11" fill="#edf3fe" stroke="#2563eb" stroke-width="1.6" />
+  <text x="933" y="73" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">数据与向量底座</text>
+  <text x="933" y="91" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">PG16 + pgvector / SQLite</text>
+  <rect x="852" y="102" width="162" height="27" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="933" y="120" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">订单 / 物流称重 / IM</text>
+  <rect x="852" y="135" width="162" height="27" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="933" y="153" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">FSM 状态 &amp; Event 流水表</text>
+  <rect x="852" y="168" width="162" height="27" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="933" y="186" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">规则 / 实体 / 判例向量表</text>
+  <rect x="852" y="201" width="162" height="27" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="933" y="219" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">pHash 历史图像指纹库</text>
+
+  <!-- 5b. Ledger, Queue, Storage & Observability -->
+  <rect x="840" y="260" width="186" height="190" rx="11" fill="#f5f0fe" stroke="#7c3aed" stroke-width="1.6" />
+  <text x="933" y="283" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">账本 · 队列 · 观测</text>
+  <text x="933" y="301" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#475569">合规审计与轻量基础设施</text>
+  <rect x="852" y="312" width="162" height="27" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="933" y="330" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">settlement_ledger 幂等账本</text>
+  <rect x="852" y="345" width="162" height="27" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="933" y="363" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">Redis 7 (ARQ 异步队列)</text>
+  <rect x="852" y="378" width="162" height="27" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="933" y="396" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">图片卷 ./storage/images</text>
+  <rect x="852" y="411" width="162" height="27" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="933" y="429" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="500" fill="#0f172a">Langfuse (:3001 可选观测)</text>
+</svg>

@@ -1,0 +1,247 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: ecom_arb_postgres
+    environment:
+      POSTGRES_DB: arbitration_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-arbitration_pass}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/init_db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - backend_internal
+      - edge
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d arbitration_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: ecom_arb_redis
+    networks:
+      - backend_internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Dedicated One-Shot Init Container (Prevents concurrent seeding on API multi-replica scale-out)
+  db-init:
+    build:
+      context: .
+      target: backend
+    container_name: ecom_arb_db_init
+    restart: "no"
+    command: python -m data_seed.seed_business_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      STORAGE_BACKEND: postgres
+      DATABASE_URL: postgresql://admin:${DB_PASSWORD:-arbitration_pass}@postgres:5432/arbitration_db
+      IMAGE_STORAGE_DIR: /app/storage/images
+      MOCK_LLM: ${MOCK_LLM:-true}
+    volumes:
+      - shared_storage:/app/storage
+    networks:
+      - backend_internal
+
+  # Read-Only MCP Gateway — Least-Privilege DB Role (SELECT only) & Internal Network Only
+  mcp-readonly:
+    build:
+      context: .
+      target: backend
+    container_name: ecom_arb_mcp_readonly
+    command: python -m mcp_servers.readonly_gateway --host 0.0.0.0 --port 8101
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: ${APP_ENV:-staging}
+      STORAGE_BACKEND: postgres
+      DATABASE_URL: postgresql://arb_readonly_role:readonly_pass_2026@postgres:5432/arbitration_db
+      MCP_INTERNAL_TOKEN: ${MCP_INTERNAL_TOKEN:-}
+      IMAGE_STORAGE_DIR: /app/storage/images
+      MOCK_LLM: ${MOCK_LLM:-true}
+    volumes:
+      - shared_storage:/app/storage
+    networks:
+      - backend_internal
+
+  # Write-Guarded Financial Settlement MCP — Least-Privilege DB Role & ZERO Host Port Exposure!
+  mcp-settlement:
+    build:
+      context: .
+      target: backend
+    container_name: ecom_arb_mcp_settlement
+    command: python -m mcp_servers.settlement_mcp --host 0.0.0.0 --port 8102
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: ${APP_ENV:-staging}
+      STORAGE_BACKEND: postgres
+      DATABASE_URL: postgresql://arb_settlement_role:settlement_pass_2026@postgres:5432/arbitration_db
+      MCP_INTERNAL_TOKEN: ${MCP_INTERNAL_TOKEN:-}
+      SETTLEMENT_SIGNING_SECRET: ${SETTLEMENT_SIGNING_SECRET:-}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+      MAX_AUTO_REFUND_AMOUNT: ${MAX_AUTO_REFUND_AMOUNT:-50.00}
+    networks:
+      - backend_internal
+
+  # FastAPI Gateway + Durable FSM + Native Agent Loop + SSE Streaming
+  agent-api:
+    build:
+      context: .
+      target: backend
+    container_name: ecom_arb_api
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      mcp-readonly:
+        condition: service_started
+      mcp-settlement:
+        condition: service_started
+    environment:
+      APP_ENV: ${APP_ENV:-staging}
+      STORAGE_BACKEND: postgres
+      DATABASE_URL: postgresql://admin:${DB_PASSWORD:-arbitration_pass}@postgres:5432/arbitration_db
+      QUEUE_BACKEND: arq
+      REDIS_URL: redis://redis:6379/0
+      MCP_TRANSPORT_MODE: http
+      MCP_READONLY_URL: http://mcp-readonly:8101/mcp
+      MCP_SETTLEMENT_URL: http://mcp-settlement:8102/mcp
+      MCP_INTERNAL_TOKEN: ${MCP_INTERNAL_TOKEN:-}
+      SETTLEMENT_SIGNING_SECRET: ${SETTLEMENT_SIGNING_SECRET:-}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+      MAX_AUTO_REFUND_AMOUNT: ${MAX_AUTO_REFUND_AMOUNT:-50.00}
+      RBAC_ENFORCED: ${RBAC_ENFORCED:-true}
+      RBAC_API_SECRET: ${RBAC_API_SECRET:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-["http://localhost:8501","http://127.0.0.1:8501"]}
+      SHADOW_MODE_ENABLED: ${SHADOW_MODE_ENABLED:-false}
+      CANARY_AUTO_SETTLE_RATIO: ${CANARY_AUTO_SETTLE_RATIO:-1.0}
+      PII_MASKING_ENABLED: ${PII_MASKING_ENABLED:-true}
+      MOCK_LLM: ${MOCK_LLM:-true}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com/v1}
+      FAST_MODEL: ${FAST_MODEL:-deepseek-flash}
+      REASONING_MODEL: ${REASONING_MODEL:-deepseek-v4-pro}
+      VISION_API_KEY: ${VISION_API_KEY:-}
+      VISION_BASE_URL: ${VISION_BASE_URL:-}
+      VISION_MODEL: ${VISION_MODEL:-deepseek-flash}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-v3}
+      IMAGE_STORAGE_DIR: /app/storage/images
+      TOOL_SPILL_DIR: /app/storage/tool_spill
+      LANGFUSE_ENABLED: ${LANGFUSE_ENABLED:-false}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-http://langfuse:3000}
+    volumes:
+      - shared_storage:/app/storage
+      - ./eval/reports:/app/eval/reports
+    networks:
+      - backend_internal
+      - edge
+    ports:
+      - "8000:8000"
+
+  # Async Consolidation + Outbox Relay + Timeout Scheduler Worker (ARQ)
+  worker-arq:
+    build:
+      context: .
+      target: backend
+    container_name: ecom_arb_worker
+    command: arq workers.consolidation_worker.WorkerSettings
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    environment:
+      STORAGE_BACKEND: postgres
+      DATABASE_URL: postgresql://admin:${DB_PASSWORD:-arbitration_pass}@postgres:5432/arbitration_db
+      QUEUE_BACKEND: arq
+      REDIS_URL: redis://redis:6379/0
+      MOCK_LLM: ${MOCK_LLM:-true}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com/v1}
+      REASONING_MODEL: ${REASONING_MODEL:-deepseek-v4-pro}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-v3}
+    networks:
+      - backend_internal
+
+  # Lightweight Streamlit Console Container (Only connects to edge API, zero DB access)
+  web-console:
+    build:
+      context: .
+      target: console
+    container_name: ecom_arb_console
+    command: streamlit run web_console/app.py --server.port 8501 --server.address 0.0.0.0
+    depends_on:
+      - agent-api
+    environment:
+      API_BASE_URL: http://agent-api:8000
+      RBAC_API_SECRET: ${RBAC_API_SECRET:-}
+      CONSOLE_ROLE: ${CONSOLE_ROLE:-SYSTEM}
+      LANGFUSE_HOST: http://localhost:3001
+    volumes:
+      - shared_storage:/app/storage:ro
+      - ./eval/reports:/app/eval/reports:ro
+    networks:
+      - edge
+    ports:
+      - "8501:8501"
+
+  # Optional Observability Stack: docker compose --profile obs up -d
+  langfuse-db:
+    image: postgres:16-alpine
+    profiles: ["obs"]
+    environment:
+      POSTGRES_DB: langfuse
+      POSTGRES_USER: langfuse
+      POSTGRES_PASSWORD: langfuse_pass
+    volumes:
+      - langfuse_pg:/var/lib/postgresql/data
+    networks:
+      - backend_internal
+
+  langfuse:
+    image: langfuse/langfuse:2
+    profiles: ["obs"]
+    depends_on:
+      - langfuse-db
+    environment:
+      DATABASE_URL: postgresql://langfuse:langfuse_pass@langfuse-db:5432/langfuse
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:-dev-nextauth-secret-change-me}
+      SALT: ${LANGFUSE_SALT:-dev-salt-change-me}
+      NEXTAUTH_URL: http://localhost:3001
+      TELEMETRY_ENABLED: "false"
+    networks:
+      - backend_internal
+      - edge
+    ports:
+      - "3001:3000"
+
+networks:
+  backend_internal:
+    internal: true
+  edge:
+    driver: bridge
+
+volumes:
+  pg_data:
+  shared_storage:
+  langfuse_pg:

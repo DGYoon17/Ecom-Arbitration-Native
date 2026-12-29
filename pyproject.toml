@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecom-arbitration-native"
+version = "0.1.0"
+description = "Enterprise Multimodal E-commerce Return & Exchange Arbitration Agent (Native Durable FSM + Event Sourcing + MCP + Three-Layer Memory)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "httpx>=0.27.2",
+    "openai>=1.55.0",
+    "mcp>=1.2.0",
+    "psycopg[binary,pool]>=3.2.3",
+    "pgvector>=0.3.6",
+    "aiosqlite>=0.20.0",
+    "redis>=5.2.0",
+    "arq>=0.26.1",
+    "jieba>=0.42.1",
+    "pillow>=11.0.0",
+    "imagehash>=4.3.1",
+    "numpy>=1.26.4",
+    "langfuse>=2.55.0",
+    "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+console = [
+    "streamlit>=1.40.0",
+    "plotly>=5.24.0",
+    "pandas>=2.2.3",
+]
+dev = [
+    "streamlit>=1.40.0",
+    "plotly>=5.24.0",
+    "pandas>=2.2.3",
+    "pytest>=8.3.3",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+]
+clip = [
+    "fastembed>=0.4.0",
+]
+
+[tool.setuptools.packages.find]
+include = [
+    "engine*",
+    "domain*",
+    "vision*",
+    "memory*",
+    "mcp_servers*",
+    "workers*",
+    "api*",
+    "data_seed*",
+    "eval*",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
